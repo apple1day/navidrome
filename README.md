@@ -87,3 +87,16 @@ Here are some useful direct links:
     <img height="550" src="https://raw.githubusercontent.com/navidrome/navidrome/master/.github/screenshots/ss-mobile-album-view.png">
     <img width="550" src="https://raw.githubusercontent.com/navidrome/navidrome/master/.github/screenshots/ss-desktop-player.png">
 </p>
+# 启动后端
+cd /Users/even/mine/anxiong/apple_navidrome
+
+go run -tags=netgo,sqlite_fts5 .
+# 直接启动编译好的go
+cd /Users/even/mine/anxiong/apple_navidrome
+
+make build
+./navidrome
+# UI 启动
+cd /Users/even/mine/anxiong/apple_navidrome/ui
+npm ci
+npm run build

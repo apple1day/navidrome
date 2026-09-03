@@ -1,21 +1,30 @@
 package metadata
 
 import (
+	"bytes"
 	"cmp"
+	"context"
+	"encoding/json"
 	"io/fs"
 	"math"
+	"net/http"
 	"path"
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/navidrome/navidrome/conf"
 	"github.com/navidrome/navidrome/consts"
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/utils/slice"
+	"golang.org/x/text/encoding/simplifiedchinese"
 )
+
+var mojibakeRepairCache sync.Map // map[string]string; includes unchanged fallback values
 
 type Info struct {
 	FileInfo        FileInfo
@@ -393,5 +402,105 @@ func sanitize(filePath string, tagName model.TagName, tag model.TagConf, value s
 			return ""
 		}
 	}
-	return value
+	return repairMojibake(value)
+}
+
+// repairMojibake repairs only a high-confidence byte-decoding error. A common example is
+// GBK bytes shown as Latin-1 ("ÖÜ½ÜÂ×"), which should be "周杰伦". This leaves valid
+// Chinese/Japanese/English metadata untouched and makes the scanner useful without AI.
+func repairMojibake(value string) string {
+	if !conf.Server.MetadataRepair.Enabled || !looksLikeMojibake(value) {
+		return value
+	}
+	if cached, ok := mojibakeRepairCache.Load(value); ok {
+		return cached.(string)
+	}
+	bytes, ok := latin1Bytes(value)
+	if !ok {
+		return value
+	}
+	candidate, err := simplifiedchinese.GBK.NewDecoder().Bytes(bytes)
+	if err == nil && textQuality(string(candidate)) >= textQuality(value)+3 {
+		repaired := string(candidate)
+		mojibakeRepairCache.Store(value, repaired)
+		return repaired
+	}
+	repaired := ollamaRepair(value)
+	mojibakeRepairCache.Store(value, repaired)
+	return repaired
+}
+
+func latin1Bytes(value string) ([]byte, bool) {
+	b := make([]byte, 0, len(value))
+	for _, r := range value {
+		if r > 255 {
+			return nil, false
+		}
+		b = append(b, byte(r))
+	}
+	return b, true
+}
+
+func looksLikeMojibake(value string) bool {
+	if len(value) < 2 {
+		return false
+	}
+	markers := "ÃÂÐÑÖÜ¼½¾¿"
+	return strings.Count(value, "�") > 0 || strings.ContainsAny(value, markers)
+}
+
+func textQuality(value string) int {
+	score := 0
+	for _, r := range value {
+		switch {
+		case r >= 0x4e00 && r <= 0x9fff:
+			score += 3
+		case r <= 0x7f && (r == ' ' || r == '-' || r == '_' || (r >= '0' && r <= '9') || (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z')):
+			score++
+		case strings.ContainsRune("ÃÂÐÑÖÜ¼½¾¿�", r):
+			score -= 2
+		}
+	}
+	return score
+}
+
+// ollamaRepair is a conservative, best-effort fallback. It accepts only a JSON string
+// returned by the configured local endpoint; failures leave the original tag unchanged.
+func ollamaRepair(value string) string {
+	cfg := conf.Server.MetadataRepair
+	if !cfg.UseOllamaFallback || cfg.OllamaURL == "" || cfg.OllamaModel == "" {
+		return value
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), cfg.RequestTimeout)
+	defer cancel()
+	body, _ := json.Marshal(map[string]any{
+		"model": cfg.OllamaModel, "stream": false, "format": "json",
+		"prompt": "Repair only mojibake music metadata. Return JSON {\\\"value\\\": string, \\\"confidence\\\": number}. Do not translate or invent a title. Input: " + value,
+	})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(cfg.OllamaURL, "/")+"/api/generate", bytes.NewReader(body))
+	if err != nil {
+		return value
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return value
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return value
+	}
+	var result struct {
+		Response string `json:"response"`
+	}
+	if json.NewDecoder(resp.Body).Decode(&result) != nil {
+		return value
+	}
+	var repaired struct {
+		Value      string  `json:"value"`
+		Confidence float64 `json:"confidence"`
+	}
+	if json.Unmarshal([]byte(result.Response), &repaired) != nil || repaired.Confidence < cfg.MinConfidence || repaired.Value == "" || repaired.Value == value {
+		return value
+	}
+	return repaired.Value
 }

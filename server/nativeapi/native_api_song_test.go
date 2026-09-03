@@ -126,6 +126,18 @@ var _ = Describe("Song Endpoints", func() {
 		return req
 	}
 
+	createAuthenticatedRequestForUser := func(user model.User) func(string, string, []byte) *http.Request {
+		return func(method, path string, body []byte) *http.Request {
+			req := createUnauthenticatedRequest(method, path, body)
+
+			token, err := auth.CreateToken(&user)
+			Expect(err).ToNot(HaveOccurred())
+			req.Header.Set(consts.UIAuthorizationHeader, "Bearer "+token)
+
+			return req
+		}
+	}
+
 	Describe("GET /song", func() {
 		Context("when user is authenticated", func() {
 			It("returns all songs", func() {
@@ -248,12 +260,28 @@ var _ = Describe("Song Endpoints", func() {
 		})
 
 		Context("DELETE /song/{id}", func() {
-			It("should not be available (songs are not persistable)", func() {
+			It("should reject non-admin users", func() {
 				req := createAuthenticatedRequest("DELETE", "/song/song-1", nil)
 				router.ServeHTTP(w, req)
 
-				// Should return 405 Method Not Allowed or 404 Not Found
-				Expect(w.Code).To(Equal(http.StatusMethodNotAllowed))
+				Expect(w.Code).To(Equal(http.StatusForbidden))
+			})
+
+			It("should delete song with admin user", func() {
+				adminUser := model.User{
+					ID:          "admin-1",
+					UserName:    "admin",
+					Name:        "Admin",
+					IsAdmin:     true,
+					NewPassword: "admin",
+				}
+				err := userRepo.Put(&adminUser)
+				Expect(err).ToNot(HaveOccurred())
+				adminRequest := createAuthenticatedRequestForUser(adminUser)
+				req := adminRequest("DELETE", "/song/song-1", nil)
+				router.ServeHTTP(w, req)
+
+				Expect(w.Code).To(Equal(http.StatusOK))
 			})
 		})
 	})

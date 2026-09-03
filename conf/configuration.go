@@ -112,19 +112,20 @@ type configOptions struct {
 	PasswordEncryptionKey           string
 	ExtAuth                         extAuthOptions
 	Plugins                         pluginsOptions
-	HTTPHeaders                     httpHeaderOptions   `json:",omitzero"`
-	Prometheus                      prometheusOptions   `json:",omitzero"`
-	Scanner                         scannerOptions      `json:",omitzero"`
-	Jukebox                         jukeboxOptions      `json:",omitzero"`
-	Backup                          backupOptions       `json:",omitzero"`
-	PID                             pidOptions          `json:",omitzero"`
-	Inspect                         inspectOptions      `json:",omitzero"`
-	Subsonic                        subsonicOptions     `json:",omitzero"`
-	Transcoding                     transcodingOptions  `json:",omitzero"`
-	LastFM                          lastfmOptions       `json:",omitzero"`
-	Deezer                          deezerOptions       `json:",omitzero"`
-	ListenBrainz                    listenBrainzOptions `json:",omitzero"`
-	Jellyfin                        jellyfinOptions     `json:",omitzero"`
+	HTTPHeaders                     httpHeaderOptions     `json:",omitzero"`
+	Prometheus                      prometheusOptions     `json:",omitzero"`
+	Scanner                         scannerOptions        `json:",omitzero"`
+	Jukebox                         jukeboxOptions        `json:",omitzero"`
+	Backup                          backupOptions         `json:",omitzero"`
+	PID                             pidOptions            `json:",omitzero"`
+	Inspect                         inspectOptions        `json:",omitzero"`
+	Subsonic                        subsonicOptions       `json:",omitzero"`
+	Transcoding                     transcodingOptions    `json:",omitzero"`
+	LastFM                          lastfmOptions         `json:",omitzero"`
+	Deezer                          deezerOptions         `json:",omitzero"`
+	ListenBrainz                    listenBrainzOptions   `json:",omitzero"`
+	MetadataRepair                  metadataRepairOptions `json:",omitzero"`
+	Jellyfin                        jellyfinOptions       `json:",omitzero"`
 	EnableScrobbleHistory           bool
 	Tags                            map[string]TagConf `json:",omitempty"`
 	Agents                          string
@@ -175,6 +176,17 @@ type scannerOptions struct {
 	FollowSymlinks        bool     // Whether to follow symlinks when scanning directories
 	IgnoreDotFolders      bool     // Whether to ignore folders whose name starts with a dot when scanning
 	PurgeMissing          string   // Values: "never", "always", "full"
+}
+
+// metadataRepairOptions controls the opt-in repair of incorrectly decoded music tags.
+// The Ollama fallback is deliberately local-only and never blocks a library scan.
+type metadataRepairOptions struct {
+	Enabled           bool
+	OllamaURL         string
+	OllamaModel       string
+	UseOllamaFallback bool
+	MinConfidence     float64
+	RequestTimeout    time.Duration
 }
 
 type transcodingOptions struct {
@@ -1034,6 +1046,12 @@ func setViperDefaults() {
 	viper.SetDefault("scanner.followsymlinks", true)
 	viper.SetDefault("scanner.ignoredotfolders", true)
 	viper.SetDefault("scanner.purgemissing", consts.PurgeMissingNever)
+	viper.SetDefault("metadatarepair.enabled", false)
+	viper.SetDefault("metadatarepair.ollamaurl", "http://127.0.0.1:11434")
+	viper.SetDefault("metadatarepair.ollamamodel", "qwen2.5:14b")
+	viper.SetDefault("metadatarepair.useollamafallback", true)
+	viper.SetDefault("metadatarepair.minconfidence", 0.92)
+	viper.SetDefault("metadatarepair.requesttimeout", 3*time.Second)
 	viper.SetDefault("subsonic.appendsubtitle", true)
 	viper.SetDefault("subsonic.appendalbumversion", true)
 	viper.SetDefault("subsonic.artistparticipations", false)

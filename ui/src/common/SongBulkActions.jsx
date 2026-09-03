@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect } from 'react'
-import { useUnselectAll } from 'react-admin'
+import { useUnselectAll, BulkDeleteButton, usePermissions } from 'react-admin'
 import { addTracks, playNext, playTracks } from '../actions'
 import { RiPlayList2Fill, RiPlayListAddFill } from 'react-icons/ri'
 import PlayArrowIcon from '@material-ui/icons/PlayArrow'
@@ -17,6 +17,8 @@ const useStyles = makeStyles((theme) => ({
 
 export const SongBulkActions = (props) => {
   const classes = useStyles()
+  const { permissions } = usePermissions()
+  const isAdmin = permissions === 'admin'
   const unselectAll = useUnselectAll()
   useEffect(() => {
     unselectAll(props.resource)
@@ -46,6 +48,14 @@ export const SongBulkActions = (props) => {
       />
       {config.enableSharing && (
         <BatchShareButton {...props} className={classes.button} />
+      )}
+      {isAdmin && (
+        <BulkDeleteButton
+          {...props}
+          label={'ra.action.delete'}
+          icon={null}
+          className={classes.button}
+        />
       )}
       <AddToPlaylistButton {...props} className={classes.button} />
     </Fragment>

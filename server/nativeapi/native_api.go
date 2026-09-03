@@ -3,11 +3,13 @@ package nativeapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"html"
 	"net/http"
 	"strconv"
 	"time"
 
+	"github.com/Masterminds/squirrel"
 	"github.com/deluan/rest"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -20,6 +22,7 @@ import (
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/model/request"
 	"github.com/navidrome/navidrome/server"
+	"github.com/navidrome/navidrome/utils/req"
 )
 
 // PluginManager defines the interface for plugin management operations.
@@ -66,8 +69,8 @@ func (api *Router) routes() http.Handler {
 		r.Use(server.JWTRefresher)
 		r.Use(server.UpdateLastAccessMiddleware(api.ds))
 		api.RX(r, "/user", api.users.NewRepository, true)
-		api.R(r, "/song", model.MediaFile{}, false)
-		api.R(r, "/album", model.Album{}, false)
+		api.addSongRoute(r)
+		api.addAlbumRoute(r)
 		api.addArtistRoute(r)
 		api.R(r, "/genre", model.Genre{}, false)
 		api.R(r, "/player", model.Player{}, true)
@@ -122,6 +125,119 @@ func (api *Router) RX(r chi.Router, pathPrefix string, constructor rest.Reposito
 			}
 		})
 	})
+}
+
+func (api *Router) addSongRoute(r chi.Router) {
+	api.addReadOnlyDeletableResourceRoute(r, "/song", model.MediaFile{}, api.deleteSong)
+}
+
+func (api *Router) addAlbumRoute(r chi.Router) {
+	api.addReadOnlyDeletableResourceRoute(r, "/album", model.Album{}, api.deleteAlbum)
+}
+
+func (api *Router) addReadOnlyDeletableResourceRoute(r chi.Router, pathPrefix string, resource any, deleteOne deleteByID) {
+	constructor := func(ctx context.Context) rest.Repository {
+		return api.ds.Resource(ctx, resource)
+	}
+	r.Route(pathPrefix, func(r chi.Router) {
+		r.Get("/", rest.GetAll(constructor))
+		r.With(adminOnlyMiddleware).Delete("/", api.deleteResource(deleteOne, api.refreshLibraryStats))
+		r.Route("/{id}", func(r chi.Router) {
+			r.Use(server.URLParamsMiddleware)
+			r.Get("/", rest.Get(constructor))
+			r.With(adminOnlyMiddleware).Delete("/", api.deleteResourceSingle(deleteOne, api.refreshLibraryStats))
+		})
+	})
+}
+
+func (api *Router) deleteSong(ctx context.Context, id string) error {
+	mf := api.ds.MediaFile(ctx)
+	if _, err := mf.Get(id); err != nil {
+		return err
+	}
+	return mf.Delete(id)
+}
+
+func (api *Router) deleteAlbum(ctx context.Context, albumID string) error {
+	_, err := api.ds.Album(ctx).Get(albumID)
+	if err != nil {
+		return err
+	}
+	mfs, err := api.ds.MediaFile(ctx).GetAll(model.QueryOptions{Filters: squirrel.Eq{"album_id": albumID}})
+	if err != nil {
+		return err
+	}
+	for _, mf := range mfs {
+		if err := api.ds.MediaFile(ctx).Delete(mf.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+type deleteByID func(ctx context.Context, id string) error
+
+func (api *Router) deleteResource(deleteOne deleteByID, postDeleteFunc func(context.Context) error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids := req.Params(r).Strings("id")
+		ctx := r.Context()
+		if len(ids) == 0 {
+			http.Error(w, "missing id", http.StatusBadRequest)
+			return
+		}
+		if err := api.deleteResourceIDs(ctx, ids, deleteOne, postDeleteFunc); err != nil {
+			api.sendDeleteError(w, r, err)
+			return
+		}
+		writeDeleteManyResponse(w, r, ids)
+	}
+}
+
+func (api *Router) deleteResourceSingle(deleteOne deleteByID, postDeleteFunc func(context.Context) error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, err := req.Params(r).String(":id")
+		if err != nil || id == "" {
+			http.Error(w, "missing id", http.StatusBadRequest)
+			return
+		}
+		if err := api.deleteResourceIDs(r.Context(), []string{id}, deleteOne, postDeleteFunc); err != nil {
+			api.sendDeleteError(w, r, err)
+			return
+		}
+		writeDeleteManyResponse(w, r, []string{id})
+	}
+}
+
+func (api *Router) deleteResourceIDs(ctx context.Context, ids []string, deleteOne deleteByID, postDeleteFunc func(context.Context) error) error {
+	for _, id := range ids {
+		if err := deleteOne(ctx, id); err != nil {
+			return err
+		}
+	}
+	if postDeleteFunc != nil {
+		if err := postDeleteFunc(ctx); err != nil {
+			log.Error(ctx, "Error running post delete hook", "err", err)
+			return err
+		}
+	}
+	return nil
+}
+
+func (api *Router) sendDeleteError(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, model.ErrNotFound) {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	if errors.Is(err, rest.ErrPermissionDenied) {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+	log.Error(r.Context(), "Error deleting resource", "path", r.URL.Path, "err", err)
+	http.Error(w, err.Error(), http.StatusInternalServerError)
+}
+
+func (api *Router) refreshLibraryStats(ctx context.Context) error {
+	return api.ds.GC(ctx)
 }
 
 func (api *Router) addPlaylistRoute(r chi.Router) {

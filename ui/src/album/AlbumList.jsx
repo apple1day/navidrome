@@ -30,6 +30,7 @@ import {
 import AlbumListActions from './AlbumListActions'
 import AlbumTableView from './AlbumTableView'
 import AlbumGridView from './AlbumGridView'
+import AlbumBulkActions from './AlbumBulkActions'
 import { useRollChanged } from './useRollChanged'
 import albumLists from './albumLists'
 import {
@@ -254,7 +255,7 @@ const AlbumList = (props) => {
       <List
         {...props}
         exporter={false}
-        bulkActionButtons={false}
+        bulkActionButtons={<AlbumBulkActions />}
         filter={{ seed }}
         actions={<AlbumListActions />}
         filters={<AlbumFilter />}
