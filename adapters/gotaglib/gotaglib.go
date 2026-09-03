@@ -25,6 +25,8 @@ import (
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model/metadata"
 	"go.senan.xyz/taglib"
+	"golang.org/x/text/encoding/simplifiedchinese"
+	"golang.org/x/text/transform"
 )
 
 type extractor struct {
@@ -99,6 +101,7 @@ func (e extractor) extractMetadata(filePath string) (info *metadata.Info, err er
 		lowerKey := strings.ToLower(key)
 		normalizedTags[lowerKey] = values
 	}
+	repairLegacyGBKMojibake(normalizedTags)
 
 	// Process format-specific raw tags
 	processRawTags(allTags, normalizedTags)
@@ -120,6 +123,54 @@ func (e extractor) extractMetadata(filePath string) (info *metadata.Info, err er
 		AudioProperties: ap,
 		HasPicture:      hasPicture,
 	}, nil
+}
+
+// repairLegacyGBKMojibake repairs ID3 values whose GBK bytes were decoded as
+// Latin-1 by older tag writers. For example, "ÖÜ½ÜÂ×" becomes "周杰伦".
+// The conversion is accepted only when it yields Chinese text, preventing
+// normal Latin-script tags from being changed.
+func repairLegacyGBKMojibake(tags map[string][]string) {
+	for key, values := range tags {
+		for i, value := range values {
+			tags[key][i] = repairLegacyGBKMojibakeValue(value)
+		}
+	}
+}
+
+func repairLegacyGBKMojibakeValue(value string) string {
+	if value == "" {
+		return value
+	}
+
+	raw := make([]byte, 0, len(value))
+	hasNonASCII := false
+	for _, r := range value {
+		if r > 0xFF {
+			return value
+		}
+		if r > 0x7F {
+			hasNonASCII = true
+		}
+		raw = append(raw, byte(r))
+	}
+	if !hasNonASCII {
+		return value
+	}
+
+	repaired, _, err := transform.String(simplifiedchinese.GBK.NewDecoder(), string(raw))
+	if err != nil || !containsHan(repaired) {
+		return value
+	}
+	return repaired
+}
+
+func containsHan(value string) bool {
+	for _, r := range value {
+		if r >= 0x4E00 && r <= 0x9FFF {
+			return true
+		}
+	}
+	return false
 }
 
 // openFile opens the file at filePath using the extractor's filesystem.

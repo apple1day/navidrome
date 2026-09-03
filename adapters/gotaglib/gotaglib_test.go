@@ -254,6 +254,18 @@ var _ = Describe("Extractor", func() {
 
 	})
 
+	Describe("repairLegacyGBKMojibakeValue", func() {
+		It("repairs GBK text that was decoded as Latin-1", func() {
+			Expect(repairLegacyGBKMojibakeValue("ÖÜ½ÜÂ×")).To(Equal("周杰伦"))
+			Expect(repairLegacyGBKMojibakeValue("°®ÔÚÎ÷ÔªÇ°")).To(Equal("爱在西元前"))
+		})
+
+		It("preserves valid Chinese and Latin text", func() {
+			Expect(repairLegacyGBKMojibakeValue("爱的飞行日记")).To(Equal("爱的飞行日记"))
+			Expect(repairLegacyGBKMojibakeValue("Beyoncé")).To(Equal("Beyoncé"))
+		})
+	})
+
 	Describe("Error Checking", func() {
 		It("returns a generic ErrPath if file does not exist", func() {
 			testFilePath := "tests/fixtures/NON_EXISTENT.ogg"
