@@ -3,6 +3,28 @@
   "resources": {
     "song": {
       "name": "歌曲",
+      "aiRepair": {
+        "button": "AI 修复信息 (Ollama)",
+        "apply": "应用修复",
+        "applied": "AI 元数据修复已应用",
+        "failed": "AI 修复失败",
+        "noChanges": "未发现明显问题，无需修复",
+        "confidence": "AI 可信度: %{confidence}%",
+        "batchButton": "AI 批量修复",
+        "batchTitle": "AI 批量修复",
+        "batchProgress": "已修复 %{done} / %{total}",
+        "batchDone": "AI 批量修复已完成",
+        "batchFailed": "AI 批量修复失败",
+        "batchFailedCount": "%{failed} 首歌曲修复失败",
+        "batchCancel": "停止",
+        "batchHint": "逐首通过 Ollama 处理，可随时停止。"
+      },
+      "lyrics": {
+        "fetchButton": "一键获取歌词",
+        "fetched": "歌词已获取并保存",
+        "failed": "获取歌词失败",
+        "notFound": "未找到这首歌的歌词"
+      },
       "fields": {
         "albumArtist": "专辑艺人",
         "duration": "时长",

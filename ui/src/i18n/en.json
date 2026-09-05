@@ -3,6 +3,28 @@
   "resources": {
     "song": {
       "name": "Song |||| Songs",
+      "aiRepair": {
+        "button": "AI repair info (Ollama)",
+        "apply": "Apply",
+        "applied": "AI metadata repair applied",
+        "failed": "AI repair failed",
+        "noChanges": "No obvious issues found, nothing to repair",
+        "confidence": "AI confidence: %{confidence}%",
+        "batchButton": "AI batch repair",
+        "batchTitle": "AI batch repair",
+        "batchProgress": "Repaired %{done} / %{total}",
+        "batchDone": "AI batch repair finished",
+        "batchFailed": "AI batch repair failed",
+        "batchFailedCount": "%{failed} song(s) could not be repaired",
+        "batchCancel": "Stop",
+        "batchHint": "Runs sequentially through Ollama. You can stop at any time."
+      },
+      "lyrics": {
+        "fetchButton": "Fetch lyrics",
+        "fetched": "Lyrics fetched and saved",
+        "failed": "Failed to fetch lyrics",
+        "notFound": "No lyrics found for this song"
+      },
       "fields": {
         "albumArtist": "Album Artist",
         "duration": "Time",

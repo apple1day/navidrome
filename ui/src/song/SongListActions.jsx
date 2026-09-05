@@ -1,7 +1,11 @@
 import React, { cloneElement } from 'react'
 import { sanitizeListRestProps, TopToolbar } from 'react-admin'
 import { useMediaQuery } from '@material-ui/core'
-import { ShuffleAllButton, ToggleFieldsMenu } from '../common'
+import {
+  ShuffleAllButton,
+  ToggleFieldsMenu,
+  AIBulkRepairButton,
+} from '../common'
 
 export const SongListActions = ({
   currentSort,
@@ -25,6 +29,7 @@ export const SongListActions = ({
   return (
     <TopToolbar className={className} {...sanitizeListRestProps(rest)}>
       <ShuffleAllButton filters={filterValues} />
+      <AIBulkRepairButton filters={filterValues} />
       {filters &&
         cloneElement(filters, {
           resource,

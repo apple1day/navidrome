@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"iter"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -247,6 +248,7 @@ func (r *mediaFileRepository) GetRandom(options ...model.QueryOptions) (model.Me
 
 	rowidQuery := Select("media_file.rowid").From(r.tableName)
 	rowidQuery = r.applyFilters(rowidQuery, model.QueryOptions{Filters: opt.Filters})
+	rowidQuery = rowidQuery.Where(Eq{"media_file.missing": false})
 	rowidQuery = r.applyLibraryFilter(rowidQuery)
 	rowidQuery = rowidQuery.OrderBy("random()")
 	if opt.Max > 0 {
@@ -263,7 +265,7 @@ func (r *mediaFileRepository) GetRandom(options ...model.QueryOptions) (model.Me
 
 	// Re-shuffle in Phase 2: `WHERE rowid IN (...)` returns rows in ascending rowid order, not
 	// the random order from Phase 1. Sorting only the (<=Max) hydrated rows is negligible.
-	sq := r.selectMediaFile().Where(Eq{"media_file.rowid": rowids}).OrderBy("random()")
+	sq := r.selectMediaFile().Where(Eq{"media_file.rowid": rowids, "media_file.missing": false}).OrderBy("random()")
 	var res dbMediaFiles
 	if err := r.queryAll(sq, &res); err != nil {
 		return nil, err
@@ -561,7 +563,9 @@ func (r *mediaFileRepository) Search(q string, options ...model.QueryOptions) (m
 		opts = options[0]
 	}
 	var res dbMediaFiles
-	err := r.doSearch(r.selectMediaFile(options...), q, &res, mediaFileSearchConfig, opts)
+	// Exclude songs deleted from disk from search results as well.
+	sq := r.selectMediaFile(options...).Where(Eq{"media_file.missing": false})
+	err := r.doSearch(sq, q, &res, mediaFileSearchConfig, opts)
 	if err != nil {
 		return nil, fmt.Errorf("searching media_file %q: %w", q, err)
 	}
@@ -571,7 +575,7 @@ func (r *mediaFileRepository) Search(q string, options ...model.QueryOptions) (m
 }
 
 func (r *mediaFileRepository) Count(options ...rest.QueryOptions) (int64, error) {
-	return r.CountAll(r.parseRestOptions(r.ctx, options...))
+	return r.CountAll(r.parseRestOptions(r.ctx, withNonMissingDefault(options)...))
 }
 
 func (r *mediaFileRepository) Read(id string) (any, error) {
@@ -579,7 +583,25 @@ func (r *mediaFileRepository) Read(id string) (any, error) {
 }
 
 func (r *mediaFileRepository) ReadAll(options ...rest.QueryOptions) (any, error) {
-	return r.GetAll(r.parseRestOptions(r.ctx, options...))
+	return r.GetAll(r.parseRestOptions(r.ctx, withNonMissingDefault(options)...))
+}
+
+// withNonMissingDefault hides songs whose files are no longer on disk (missing=true)
+// from all REST library views (e.g. the web UI song list), unless the caller
+// explicitly filters by the "missing" field (e.g. the admin missing-files page).
+func withNonMissingDefault(options []rest.QueryOptions) []rest.QueryOptions {
+	var opt rest.QueryOptions
+	if len(options) > 0 {
+		opt = options[0]
+	}
+	if _, exists := opt.Filters["missing"]; exists {
+		return options
+	}
+	filters := make(map[string]any, len(opt.Filters)+1)
+	maps.Copy(filters, opt.Filters)
+	filters["missing"] = "false"
+	opt.Filters = filters
+	return []rest.QueryOptions{opt}
 }
 
 func (r *mediaFileRepository) EntityName() string {

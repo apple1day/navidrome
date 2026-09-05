@@ -22,6 +22,8 @@ import {
   SizeField,
 } from './index'
 import { MultiLineTextField } from './MultiLineTextField'
+import AIRepairSection from './AIRepairSection'
+import LyricsFetchButton from './LyricsFetchButton'
 import { makeStyles } from '@material-ui/core/styles'
 import config from '../config'
 import { AlbumLinkField } from '../song/AlbumLinkField'
@@ -213,6 +215,8 @@ export const SongInfo = (props) => {
           </Table>
         </div>
       )}
+      <AIRepairSection record={record} />
+      <LyricsFetchButton record={record} />
     </TableContainer>
   )
 }

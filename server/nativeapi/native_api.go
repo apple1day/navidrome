@@ -129,6 +129,10 @@ func (api *Router) RX(r chi.Router, pathPrefix string, constructor rest.Reposito
 
 func (api *Router) addSongRoute(r chi.Router) {
 	api.addReadOnlyDeletableResourceRoute(r, "/song", model.MediaFile{}, api.deleteSong)
+	// AI-assisted metadata repair via local Ollama (admin only)
+	r.With(adminOnlyMiddleware).Post("/song/ai_metadata", api.aiSongMetadata)
+	// Fetch lyrics for a song from LRCLIB and persist to media_file.lyrics (admin only)
+	r.With(adminOnlyMiddleware).Post("/song/fetch_lyrics", api.fetchSongLyrics)
 }
 
 func (api *Router) addAlbumRoute(r chi.Router) {
