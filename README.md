@@ -100,3 +100,4 @@ make build
 cd /Users/even/mine/anxiong/apple_navidrome/ui
 npm ci
 npm run build
+npm run serve

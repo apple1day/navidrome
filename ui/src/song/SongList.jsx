@@ -143,8 +143,8 @@ const SongList = (props) => {
 
   const toggleableFields = useMemo(() => {
     return {
-      album: isDesktop && <AlbumLinkField source="album" sortByOrder={'ASC'} />,
       artist: <ArtistLinkField source="artist" />,
+      album: isDesktop && <AlbumLinkField source="album" sortByOrder={'ASC'} />,
       composer: <ArtistLinkField source="composer" sortable={false} />,
       albumArtist: <ArtistLinkField source="albumArtist" />,
       trackNumber: isDesktop && (
@@ -198,6 +198,8 @@ const SongList = (props) => {
       'composer',
       'channels',
       'bpm',
+      'trackNumber',
+      'playCount',
       'playDate',
       'albumArtist',
       'genre',
@@ -205,6 +207,8 @@ const SongList = (props) => {
       'comment',
       'path',
       'createdAt',
+      'year',
+      'rating',
     ],
   })
 

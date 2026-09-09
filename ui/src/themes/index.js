@@ -1,5 +1,6 @@
 import LightTheme from './light'
 import DarkTheme from './dark'
+import CassetteTheme from './cassette'
 import ExtraDarkTheme from './extradark'
 import GreenTheme from './green'
 import SpotifyTheme from './spotify'
@@ -28,6 +29,7 @@ export default {
   // Classic default themes
   LightTheme,
   DarkTheme,
+  CassetteTheme,
 
   // New themes should be added here, in alphabetic order
   AmusicTheme,

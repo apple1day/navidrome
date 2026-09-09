@@ -8,9 +8,7 @@ import {
   FunctionField,
   NumberField,
   SearchInput,
-  SelectInput,
   TextField,
-  useTranslate,
   NullableBooleanInput,
   usePermissions,
 } from 'react-admin'
@@ -33,8 +31,6 @@ import config from '../config'
 import ArtistListActions from './ArtistListActions'
 import ArtistSimpleList from './ArtistSimpleList'
 import { DraggableTypes } from '../consts'
-import en from '../i18n/en.json'
-import { formatBytes } from '../utils/index.js'
 
 const useStyles = makeStyles({
   contextHeader: {
@@ -44,8 +40,8 @@ const useStyles = makeStyles({
   },
   row: {
     '& td': {
-      paddingTop: '4px !important',
-      paddingBottom: '4px !important',
+      paddingTop: '8px !important',
+      paddingBottom: '8px !important',
     },
     '&:hover': {
       '& $contextMenu': {
@@ -65,27 +61,22 @@ const useStyles = makeStyles({
   ratingField: {
     visibility: 'hidden',
   },
+  artistName: {
+    fontWeight: 600,
+  },
+  table: {
+    '& thead th': {
+      fontWeight: 600,
+    },
+  },
 })
 
 const ArtistFilter = (props) => {
-  const translate = useTranslate()
   const { permissions } = usePermissions()
   const isAdmin = permissions === 'admin'
-  const rolesObj = en?.resources?.artist?.roles
-  const roles = Object.keys(rolesObj).reduce((acc, role) => {
-    acc.push({
-      id: role,
-      name: translate(`resources.artist.roles.${role}`, {
-        smart_count: 2,
-      }),
-    })
-    return acc
-  }, [])
-  roles?.sort((a, b) => a.name.localeCompare(b.name))
   return (
     <Filter {...props} variant={'outlined'}>
       <SearchInput id="search" source="name" alwaysOn />
-      <SelectInput source="role" choices={roles} alwaysOn />
       {config.enableFavourites && (
         <NullableBooleanInput
           source="starred"
@@ -141,11 +132,6 @@ const ArtistListView = ({ hasShow, hasEdit, hasList, width, ...rest }) => {
   }
   const getAlbumCount = (record) => getCounter(record, 'albumCount')
   const getSongCount = (record) => getCounter(record, 'songCount')
-  const getSize = (record) => {
-    const size = getCounter(record, 'size')
-    return size ? formatBytes(size) : '0 MB'
-  }
-
   const toggleableFields = useMemo(
     () => ({
       playCount: <NumberField source="playCount" sortByOrder={'DESC'} />,
@@ -164,6 +150,7 @@ const ArtistListView = ({ hasShow, hasEdit, hasList, width, ...rest }) => {
   const columns = useSelectedFields({
     resource: 'artist',
     columns: toggleableFields,
+    defaultOff: ['playCount', 'rating'],
   })
 
   return isXsmall ? (
@@ -172,20 +159,23 @@ const ArtistListView = ({ hasShow, hasEdit, hasList, width, ...rest }) => {
       {...rest}
     />
   ) : (
-    <ArtistDatagrid rowClick={handleArtistLink} classes={{ row: classes.row }}>
+    <ArtistDatagrid
+      rowClick={handleArtistLink}
+      classes={{ row: classes.row }}
+      className={classes.table}
+    >
       <ArtworkAvatar source="id" />
-      <TextField source="name" />
-      <FunctionField
-        source="albumCount"
-        sortByOrder={'DESC'}
-        render={getAlbumCount}
-      />
+      <TextField source="name" className={classes.artistName} />
       <FunctionField
         source="songCount"
         sortByOrder={'DESC'}
         render={getSongCount}
       />
-      <FunctionField source="size" sortByOrder={'DESC'} render={getSize} />
+      <FunctionField
+        source="albumCount"
+        sortByOrder={'DESC'}
+        render={getAlbumCount}
+      />
       {columns}
       <ArtistContextMenu
         source={'starred_at'}
@@ -214,7 +204,7 @@ const ArtistList = (props) => {
         exporter={false}
         bulkActionButtons={false}
         filters={<ArtistFilter />}
-        filterDefaultValues={{ role: 'albumartist' }}
+        filter={{ role: 'albumartist' }}
         actions={<ArtistListActions />}
       >
         <ArtistListView {...props} />

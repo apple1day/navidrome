@@ -1,38 +1,97 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useSelector } from 'react-redux'
-import { Divider, makeStyles } from '@material-ui/core'
+import { Divider, makeStyles, Typography } from '@material-ui/core'
 import clsx from 'clsx'
 import { useTranslate, MenuItemLink, getResources } from 'react-admin'
-import ViewListIcon from '@material-ui/icons/ViewList'
-import AlbumIcon from '@material-ui/icons/Album'
-import SubMenu from './SubMenu'
+import FavoriteBorderIcon from '@material-ui/icons/FavoriteBorder'
+import LibraryAddOutlinedIcon from '@material-ui/icons/LibraryAddOutlined'
+import AlbumOutlinedIcon from '@material-ui/icons/AlbumOutlined'
+import QueueMusicOutlinedIcon from '@material-ui/icons/QueueMusicOutlined'
+import MusicNoteOutlinedIcon from '@material-ui/icons/MusicNoteOutlined'
+import MicNoneOutlinedIcon from '@material-ui/icons/MicNoneOutlined'
+import LibraryMusicIcon from '@material-ui/icons/LibraryMusic'
 import { humanize, pluralize } from 'inflection'
-import albumLists from '../album/albumLists'
-import PlaylistsSubMenu from './PlaylistsSubMenu'
 import LibrarySelector from '../common/LibrarySelector'
 import config from '../config'
 
-const useStyles = makeStyles((theme) => ({
-  root: {
-    marginTop: theme.spacing(1),
-    marginBottom: theme.spacing(1),
-    transition: theme.transitions.create('width', {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-    paddingBottom: (props) => (props.addPadding ? '80px' : '20px'),
-  },
-  open: {
-    width: 240,
-  },
-  closed: {
-    width: 55,
-  },
-  active: {
-    color: theme.palette.text.primary,
-    fontWeight: 'bold',
-  },
-}))
+const useStyles = makeStyles(
+  (theme) => ({
+    root: {
+      marginTop: theme.spacing(1),
+      marginBottom: theme.spacing(1),
+      transition: theme.transitions.create('width', {
+        easing: theme.transitions.easing.sharp,
+        duration: theme.transitions.duration.leavingScreen,
+      }),
+      paddingBottom: (props) => (props.addPadding ? '80px' : '20px'),
+    },
+    open: {
+      width: 216,
+    },
+    closed: {
+      width: 55,
+    },
+    brand: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: theme.spacing(1.25),
+      margin: theme.spacing(1.5, 2, 2),
+      color: theme.palette.text.primary,
+      fontSize: 17,
+      fontWeight: 700,
+      letterSpacing: '-0.02em',
+    },
+    brandIcon: {
+      color: theme.palette.primary.main,
+      fontSize: 25,
+    },
+    sectionLabel: {
+      display: 'block',
+      margin: theme.spacing(2.25, 2, 0.75),
+      color: theme.palette.text.secondary,
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: '0.1em',
+      textTransform: 'uppercase',
+    },
+    menuItem: {
+      minHeight: 42,
+      margin: theme.spacing(0.25, 1),
+      paddingLeft: theme.spacing(1.5),
+      borderRadius: 8,
+      color: theme.palette.text.secondary,
+      transition: theme.transitions.create(['background-color', 'color'], {
+        duration: theme.transitions.duration.shorter,
+      }),
+      '& .MuiListItemIcon-root': {
+        minWidth: 40,
+        color: 'inherit',
+      },
+      '&:hover': {
+        color: theme.palette.text.primary,
+        backgroundColor: theme.palette.action.hover,
+      },
+    },
+    active: {
+      color: `${theme.palette.primary.main} !important`,
+      fontWeight: 700,
+      backgroundColor: `${theme.palette.action.selected} !important`,
+      '&::before': {
+        position: 'absolute',
+        left: 0,
+        width: 3,
+        height: 22,
+        borderRadius: '0 4px 4px 0',
+        backgroundColor: theme.palette.primary.main,
+        content: '""',
+      },
+    },
+    divider: {
+      margin: theme.spacing(1.5, 2),
+    },
+  }),
+  { name: 'NDSimplifiedMenu' },
+)
 
 const translatedResourceName = (resource, translate) =>
   translate(`resources.${resource.name}.name`, {
@@ -53,57 +112,42 @@ const Menu = ({ dense = false }) => {
   const classes = useStyles({ addPadding: queue.length > 0 })
   const resources = useSelector(getResources)
 
-  // TODO State is not persisted in mobile when you close the sidebar menu. Move to redux?
-  const [state, setState] = useState({
-    menuAlbumList: true,
-    menuPlaylists: true,
-    menuSharedPlaylists: true,
-  })
+  const resource = (name) => resources.find((item) => item.name === name)
 
-  const handleToggle = (menu) => {
-    setState((state) => ({ ...state, [menu]: !state[menu] }))
-  }
-
-  const renderResourceMenuItemLink = (resource) => (
-    <MenuItemLink
-      key={resource.name}
-      to={`/${resource.name}`}
-      activeClassName={classes.active}
-      primaryText={translatedResourceName(resource, translate)}
-      leftIcon={resource.icon || <ViewListIcon />}
-      sidebarIsOpen={open}
-      dense={dense}
-    />
-  )
-
-  const renderAlbumMenuItemLink = (type, al) => {
-    const resource = resources.find((r) => r.name === 'album')
-    if (!resource) {
-      return null
-    }
-
-    const albumListAddress = `/album/${type}`
-
-    const name = translate(`resources.album.lists.${type || 'default'}`, {
-      _: translatedResourceName(resource, translate),
-    })
-
+  const renderResourceLink = (name, to, icon) => {
+    const item = resource(name)
+    if (!item || !item.hasList) return null
     return (
       <MenuItemLink
-        key={albumListAddress}
-        to={albumListAddress}
+        key={name}
+        to={to || `/${name}`}
         activeClassName={classes.active}
-        primaryText={name}
-        leftIcon={al.icon || <ViewListIcon />}
+        className={classes.menuItem}
+        primaryText={translatedResourceName(item, translate)}
+        leftIcon={icon || item.icon}
+        sidebarIsOpen={open}
+        dense={dense}
+      />
+    )
+  }
+
+  const renderAlbumShortcut = (type, icon) => {
+    const item = resource('album')
+    if (!item) return null
+    return (
+      <MenuItemLink
+        key={type}
+        to={`/album/${type}`}
+        activeClassName={classes.active}
+        className={classes.menuItem}
+        primaryText={translate(`resources.album.lists.${type}`)}
+        leftIcon={icon}
         sidebarIsOpen={open}
         dense={dense}
         exact
       />
     )
   }
-
-  const subItems = (subMenu) => (resource) =>
-    resource.hasList && resource.options && resource.options.subMenu === subMenu
 
   return (
     <div
@@ -112,33 +156,33 @@ const Menu = ({ dense = false }) => {
         [classes.closed]: !open,
       })}
     >
-      {open && <LibrarySelector />}
-      <SubMenu
-        handleToggle={() => handleToggle('menuAlbumList')}
-        isOpen={state.menuAlbumList}
-        sidebarIsOpen={open}
-        name="menu.albumList"
-        icon={<AlbumIcon />}
-        dense={dense}
-      >
-        {Object.keys(albumLists).map((type) =>
-          renderAlbumMenuItemLink(type, albumLists[type]),
-        )}
-      </SubMenu>
-      {resources.filter(subItems(undefined)).map(renderResourceMenuItemLink)}
-      {config.devSidebarPlaylists && open ? (
-        <>
-          <Divider />
-          <PlaylistsSubMenu
-            state={state}
-            setState={setState}
-            sidebarIsOpen={open}
-            dense={dense}
-          />
-        </>
-      ) : (
-        resources.filter(subItems('playlist')).map(renderResourceMenuItemLink)
+      {open && (
+        <div className={classes.brand}>
+          <LibraryMusicIcon className={classes.brandIcon} />
+          <span>Cassette Music</span>
+        </div>
       )}
+      {open && <LibrarySelector />}
+
+      {open && (
+        <Typography className={classes.sectionLabel}>
+          {translate('menu.library')}
+        </Typography>
+      )}
+      {renderResourceLink('song', '/song', <MusicNoteOutlinedIcon />)}
+      {renderResourceLink('artist', '/artist', <MicNoneOutlinedIcon />)}
+      {renderResourceLink('album', '/album/all', <AlbumOutlinedIcon />)}
+
+      <Divider className={classes.divider} />
+      {open && (
+        <Typography className={classes.sectionLabel}>
+          {translate('menu.collection', { _: 'Collection' })}
+        </Typography>
+      )}
+      {renderResourceLink('playlist', '/playlist', <QueueMusicOutlinedIcon />)}
+      {config.enableFavourites &&
+        renderAlbumShortcut('starred', <FavoriteBorderIcon />)}
+      {renderAlbumShortcut('recentlyAdded', <LibraryAddOutlinedIcon />)}
     </div>
   )
 }

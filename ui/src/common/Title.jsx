@@ -7,8 +7,5 @@ export const Title = ({ subTitle, args }) => {
   const isDesktop = useMediaQuery((theme) => theme.breakpoints.up('md'))
   const text = translate(subTitle, { ...args, _: subTitle })
 
-  if (isDesktop) {
-    return <span>Navidrome {text ? ` - ${text}` : ''}</span>
-  }
-  return <span>{text ? text : 'Navidrome'}</span>
+  return <span>{text || (isDesktop ? 'Cassette Music' : 'Cassette')}</span>
 }
