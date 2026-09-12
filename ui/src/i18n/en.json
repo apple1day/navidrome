@@ -336,7 +336,8 @@
         "quickScan": "Quick Scan",
         "fullScan": "Full Scan",
         "manageUsers": "Manage User Access",
-        "viewDetails": "View Details"
+        "viewDetails": "View Details",
+        "browse": "Browse…"
       },
       "notifications": {
         "created": "Library created successfully",
@@ -359,7 +360,11 @@
       "messages": {
         "deleteConfirm": "Are you sure you want to delete this library? This will remove all associated data and user access.",
         "scanInProgress": "Scan in progress...",
-        "noLibrariesAssigned": "No libraries assigned to this user"
+        "noLibrariesAssigned": "No libraries assigned to this user",
+        "browseTitle": "Select a music folder",
+        "browseUp": "Go up one level",
+        "browseSelect": "Select this folder",
+        "browseEmpty": "No subfolders in this directory"
       }
     },
     "plugin": {

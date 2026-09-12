@@ -16,6 +16,7 @@ import {
 import { Typography, Box } from '@material-ui/core'
 import { makeStyles } from '@material-ui/core/styles'
 import DeleteLibraryButton from './DeleteLibraryButton'
+import FolderPickerInput from './FolderPickerInput'
 import { Title } from '../common'
 import { formatBytes, formatDuration2, formatNumber } from '../utils/index.js'
 
@@ -102,13 +103,12 @@ const LibraryEdit = (props) => {
                     validate={[required()]}
                     variant="outlined"
                   />
-                  <TextInput
+                  <FolderPickerInput
                     source="path"
                     label={translate('resources.library.fields.path')}
                     validate={[required()]}
                     fullWidth
-                    variant="outlined"
-                    InputProps={{ readOnly: !canEditPath }} // Disable editing path for library 1
+                    readOnly={!canEditPath} // Library 1 path cannot be changed
                   />
                   <BooleanInput
                     source="defaultNewUsers"

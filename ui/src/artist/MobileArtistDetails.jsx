@@ -116,7 +116,7 @@ const MobileArtistDetails = ({ biography, record }) => {
                 record={record}
                 resource={'artist'}
                 size={'small'}
-                aria-label="love"
+                aria-label="收藏"
                 color="primary"
               />
             </Typography>

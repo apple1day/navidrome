@@ -49,6 +49,7 @@ import SharePlayer from './share/SharePlayer'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { DndProvider } from 'react-dnd'
 import missing from './missing/index.js'
+import Home from './home/Home'
 import { useEffect } from 'react'
 
 const history = createHashHistory()
@@ -113,6 +114,7 @@ const Admin = (props) => {
   return (
     <RAAdmin
       disableTelemetry
+      dashboard={Home}
       dataProvider={dataProvider}
       authProvider={authProvider}
       i18nProvider={i18nProvider}
@@ -189,7 +191,7 @@ const Admin = (props) => {
 }
 
 const AppWithHotkeys = () => {
-  let language = localStorage.getItem('locale') || 'en'
+  let language = localStorage.getItem('locale') || config.defaultLanguage || 'zh-Hans'
   document.documentElement.lang = language
   if (config.enableSharing && shareInfo) {
     return <SharePlayer />

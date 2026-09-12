@@ -229,7 +229,7 @@ const OutlinedEnumControl = (props) => {
       >
         {!required && (
           <MenuItem value="">
-            <em>None</em>
+            <em>无</em>
           </MenuItem>
         )}
         {options?.map((option) => (

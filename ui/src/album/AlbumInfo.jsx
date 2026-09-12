@@ -117,7 +117,7 @@ const AlbumInfo = (props) => {
 
   return (
     <TableContainer>
-      <Table aria-label="album details" size="small">
+      <Table aria-label="专辑详情" size="small">
         <TableBody>
           {Object.keys(data).map((key) => {
             return (

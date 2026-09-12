@@ -177,11 +177,13 @@
         "currentPassword": "当前密码",
         "newPassword": "新密码",
         "token": "令牌",
-        "libraries": "媒体库"
+        "libraries": "媒体库",
+        "scrobbleFilter": "记录过滤规则"
       },
       "helperTexts": {
         "name": "名称的更改将在下次登录时生效",
-        "libraries": "为此用户选择指定媒体库，留空则使用默认媒体库"
+        "libraries": "为此用户选择指定媒体库，留空则使用默认媒体库",
+        "scrobbleFilter": "符合这些智能播放列表规则的歌曲不会被发送到 Last.fm、ListenBrainz 或第三方记录插件。语法与智能播放列表一致，例如：{\"all\":[{\"lt\":{\"rating\":4}}]}。留空则记录全部歌曲。本地播放次数不受影响。"
       },
       "notifications": {
         "created": "用户已创建",
@@ -189,7 +191,8 @@
         "deleted": "用户已删除"
       },
       "validation": {
-        "librariesRequired": "至少为非管理员用户选择一个媒体库"
+        "librariesRequired": "至少为非管理员用户选择一个媒体库",
+        "invalidScrobbleFilter": "必须是有效的智能播放列表规则，不支持 limit、offset 与刷新间隔。"
       },
       "message": {
         "listenBrainzToken": "输入您的 ListenBrainz 用户令牌",
@@ -270,7 +273,7 @@
       "name": "分享",
       "fields": {
         "username": "分享者",
-        "url": "URL",
+        "url": "链接",
         "description": "描述",
         "downloadable": "是否允许下载？",
         "contents": "目录",
@@ -333,7 +336,8 @@
         "quickScan": "快速扫描",
         "fullScan": "完全扫描",
         "manageUsers": "管理用户权限",
-        "viewDetails": "查看详情"
+        "viewDetails": "查看详情",
+        "browse": "浏览…"
       },
       "notifications": {
         "created": "媒体库创建成功",
@@ -356,7 +360,11 @@
       "messages": {
         "deleteConfirm": "您确定要删除此媒体库吗？这将删除所有关联数据及用户访问权限。",
         "scanInProgress": "正在扫描...",
-        "noLibrariesAssigned": "未向此用户分配媒体库"
+        "noLibrariesAssigned": "未向此用户分配媒体库",
+        "browseTitle": "选择音乐文件夹",
+        "browseUp": "返回上一级",
+        "browseSelect": "选择此文件夹",
+        "browseEmpty": "该目录下没有子文件夹"
       }
     },
     "plugin": {
@@ -634,6 +642,7 @@
       "selectLibraries": "选择媒体库",
       "none": "无"
     },
+    "collection": "我的音乐",
     "settings": "设置",
     "version": "版本",
     "theme": "主题",

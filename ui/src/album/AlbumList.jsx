@@ -57,14 +57,16 @@ const useStyles = makeStyles({
   },
 })
 
-const formatReleaseType = (record) =>
-  record?.tagValue ? humanize(record?.tagValue) : '-- None --'
-
 const AlbumFilter = (props) => {
   const classes = useStyles()
   const translate = useTranslate()
   const { permissions } = usePermissions()
   const isAdmin = permissions === 'admin'
+  const noneText = translate('menu.librarySelector.none')
+
+  const formatReleaseType = (record) =>
+    record?.tagValue ? humanize(record?.tagValue) : noneText
+
   return (
     <Filter {...props} variant={'outlined'}>
       <SearchInput id="search" source="name" alwaysOn />
@@ -75,7 +77,7 @@ const AlbumFilter = (props) => {
         sort={{ field: 'name', order: 'ASC' }}
         filterToQuery={(searchText) => ({ name: [searchText] })}
       >
-        <AutocompleteInput emptyText="-- None --" />
+        <AutocompleteInput emptyText={noneText} />
       </ReferenceInput>
       <ReferenceArrayInput
         label={translate('resources.album.fields.genre')}
@@ -85,7 +87,7 @@ const AlbumFilter = (props) => {
         sort={{ field: 'name', order: 'ASC' }}
         filterToQuery={(searchText) => ({ name: [searchText] })}
       >
-        <AutocompleteArrayInput emptyText="-- None --" classes={classes} />
+        <AutocompleteArrayInput emptyText={noneText} classes={classes} />
       </ReferenceArrayInput>
       <ReferenceInput
         label={translate('resources.album.fields.recordLabel')}
@@ -98,7 +100,7 @@ const AlbumFilter = (props) => {
           tag_value: [searchText],
         })}
       >
-        <AutocompleteInput emptyText="-- None --" optionText="tagValue" />
+        <AutocompleteInput emptyText={noneText} optionText="tagValue" />
       </ReferenceInput>
       <ReferenceArrayInput
         label={translate('resources.album.fields.grouping')}
@@ -112,7 +114,7 @@ const AlbumFilter = (props) => {
         })}
       >
         <AutocompleteArrayInput
-          emptyText="-- None --"
+          emptyText={noneText}
           classes={classes}
           optionText="tagValue"
         />
@@ -129,7 +131,7 @@ const AlbumFilter = (props) => {
         })}
       >
         <AutocompleteArrayInput
-          emptyText="-- None --"
+          emptyText={noneText}
           classes={classes}
           optionText="tagValue"
         />
@@ -145,7 +147,7 @@ const AlbumFilter = (props) => {
           tag_value: [searchText],
         })}
       >
-        <AutocompleteInput emptyText="-- None --" optionText="tagValue" />
+        <AutocompleteInput emptyText={noneText} optionText="tagValue" />
       </ReferenceInput>
       <ReferenceInput
         label={translate('resources.album.fields.releaseType')}
@@ -159,7 +161,7 @@ const AlbumFilter = (props) => {
         })}
       >
         <AutocompleteInput
-          emptyText="-- None --"
+          emptyText={noneText}
           optionText={formatReleaseType}
         />
       </ReferenceInput>

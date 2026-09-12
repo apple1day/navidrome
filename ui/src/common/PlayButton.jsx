@@ -40,7 +40,7 @@ export const PlayButton = ({ record, size, className }) => {
         e.preventDefault()
         playAlbum(record)
       }}
-      aria-label="play"
+      aria-label="播放"
       className={className}
       size={size}
     >

@@ -48,12 +48,14 @@ const useStyles = makeStyles((theme) => ({
   },
 }))
 
-const EmptyLibraryMessage = () => {
+const EmptyLibraryMessage = ({ translate }) => {
   const classes = useStyles()
 
   return (
     <div className={classes.emptyMessage}>
-      <Typography variant="body2">No libraries available</Typography>
+      <Typography variant="body2">
+        {translate('menu.librarySelector.none')}
+      </Typography>
     </div>
   )
 }
@@ -199,7 +201,7 @@ export const SelectLibraryInput = ({
       )}
       <List className={classes.libraryList}>
         {options.length === 0 ? (
-          <EmptyLibraryMessage />
+          <EmptyLibraryMessage translate={translate} />
         ) : (
           options.map((library) => (
             <LibraryListItem

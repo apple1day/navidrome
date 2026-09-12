@@ -308,7 +308,8 @@
         "manageUsers": "管理使用者權限",
         "viewDetails": "查看詳細資料",
         "quickScan": "快速掃描",
-        "fullScan": "完整掃描"
+        "fullScan": "完整掃描",
+        "browse": "瀏覽…"
       },
       "notifications": {
         "created": "成功建立媒體庫",
@@ -331,7 +332,11 @@
       "messages": {
         "deleteConfirm": "您確定要刪除此媒體庫嗎？這將刪除所有相關資料和使用者存取權限。",
         "scanInProgress": "正在掃描...",
-        "noLibrariesAssigned": "沒有為該使用者指派任何媒體庫"
+        "noLibrariesAssigned": "沒有為該使用者指派任何媒體庫",
+        "browseTitle": "選擇音樂資料夾",
+        "browseUp": "返回上一層",
+        "browseSelect": "選擇此資料夾",
+        "browseEmpty": "此目錄下沒有子資料夾"
       }
     },
     "plugin": {

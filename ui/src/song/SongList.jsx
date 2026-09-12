@@ -72,6 +72,8 @@ const SongFilter = (props) => {
   const translate = useTranslate()
   const { permissions } = usePermissions()
   const isAdmin = permissions === 'admin'
+  const noneText = translate('menu.librarySelector.none')
+
   return (
     <Filter {...props} variant={'outlined'}>
       <SearchInput source="title" alwaysOn />
@@ -83,7 +85,7 @@ const SongFilter = (props) => {
         sort={{ field: 'name', order: 'ASC' }}
         filterToQuery={(searchText) => ({ name: [searchText] })}
       >
-        <AutocompleteArrayInput emptyText="-- None --" classes={classes} />
+        <AutocompleteArrayInput emptyText={noneText} classes={classes} />
       </ReferenceArrayInput>
       <ReferenceArrayInput
         label={translate('resources.song.fields.grouping')}
@@ -97,7 +99,7 @@ const SongFilter = (props) => {
         })}
       >
         <AutocompleteArrayInput
-          emptyText="-- None --"
+          emptyText={noneText}
           classes={classes}
           optionText="tagValue"
         />
@@ -114,7 +116,7 @@ const SongFilter = (props) => {
         })}
       >
         <AutocompleteArrayInput
-          emptyText="-- None --"
+          emptyText={noneText}
           classes={classes}
           optionText="tagValue"
         />
@@ -209,6 +211,11 @@ const SongList = (props) => {
       'createdAt',
       'year',
       'rating',
+      // Keep the default view down to "title + artist" only; the remaining ones
+      // can still be switched back on from the columns menu.
+      'album',
+      'duration',
+      'quality',
     ],
   })
 

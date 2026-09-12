@@ -18,7 +18,8 @@ const defaultConfig = {
   devActivityPanel: true,
   enableStarRating: true,
   defaultTheme: 'Cassette',
-  defaultLanguage: '',
+  // Use Simplified Chinese by default for fresh sessions/dev mode
+  defaultLanguage: 'zh-Hans',
   defaultUIVolume: 100,
   uiSearchDebounceMs: 200,
   uiCoverArtSize: 600,

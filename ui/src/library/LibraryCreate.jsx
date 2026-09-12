@@ -11,6 +11,7 @@ import {
   useRedirect,
 } from 'react-admin'
 import { Title } from '../common'
+import FolderPickerInput from './FolderPickerInput'
 
 const LibraryCreate = (props) => {
   const translate = useTranslate()
@@ -74,7 +75,12 @@ const LibraryCreate = (props) => {
     <Create title={<Title subTitle={title} />} {...props}>
       <SimpleForm save={save} variant={'outlined'}>
         <TextInput source="name" validate={[required()]} />
-        <TextInput source="path" validate={[required()]} fullWidth />
+        <FolderPickerInput
+          source="path"
+          label={translate('resources.library.fields.path')}
+          validate={[required()]}
+          fullWidth
+        />
         <BooleanInput source="defaultNewUsers" />
       </SimpleForm>
     </Create>

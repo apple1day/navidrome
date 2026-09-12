@@ -1,6 +1,7 @@
 import polyglotI18nProvider from 'ra-i18n-polyglot'
 import deepmerge from 'deepmerge'
 import dataProvider from '../dataProvider'
+import config from '../config'
 import en from './en.json'
 import { i18nProvider } from './index'
 
@@ -15,7 +16,7 @@ const defaultLocale = function () {
     })
     return locale
   }
-  return 'en'
+  return config.defaultLanguage || 'zh-Hans'
 }
 
 export function retrieveTranslation(locale) {

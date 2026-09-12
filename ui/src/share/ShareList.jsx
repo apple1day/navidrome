@@ -90,7 +90,7 @@ const ShareList = (props) => {
             render={(r) => (
               <Link
                 href={sharePlayerUrl(r.id)}
-                label="URL"
+                label={translate('resources.share.fields.url')}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => {

@@ -114,7 +114,7 @@ const DesktopArtistDetails = ({ artistInfo, record, biography }) => {
                 record={record}
                 resource={'artist'}
                 size={'default'}
-                aria-label="artist context menu"
+                aria-label="收藏"
                 color="primary"
               />
             </Typography>
