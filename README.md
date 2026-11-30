@@ -87,17 +87,52 @@ Here are some useful direct links:
     <img height="550" src="https://raw.githubusercontent.com/navidrome/navidrome/master/.github/screenshots/ss-mobile-album-view.png">
     <img width="550" src="https://raw.githubusercontent.com/navidrome/navidrome/master/.github/screenshots/ss-desktop-player.png">
 </p>
-# 启动后端
-cd /Users/even/mine/anxiong/apple_navidrome
 
-go run -tags=netgo,sqlite_fts5 .
-# 直接启动编译好的go
-cd /Users/even/mine/anxiong/apple_navidrome
+## 本地启动说明（macOS）
 
-make build
-./navidrome
-# UI 启动
-cd /Users/even/mine/anxiong/apple_navidrome/ui
-npm ci
-npm run build
-npm run serve
+项目目录：`/Users/even/mine/anxiong/app/navidrome`。如果克隆到其他位置，在对应仓库根目录执行即可。
+
+### 首次启动 / 前端依赖更新
+
+需要 Go（版本见 go.mod）、Node.js 24（见 .nvmrc）、npm 和 FFmpeg（转码使用）。
+
+```bash
+cd /Users/even/mine/anxiong/app/navidrome
+go mod download
+(cd ui && npm ci && npm run build) && \
+  test -f ui/build/index.html && \
+  go run -tags=netgo,sqlite_fts5 .
+```
+
+### 日常一键启动（已安装前端依赖）
+
+```bash
+cd /Users/even/mine/anxiong/app/navidrome
+make buildjs && go run -tags=netgo,sqlite_fts5 .
+```
+
+也可以编译成可执行文件后运行：
+
+```bash
+make build && ./navidrome
+```
+
+开发热更新模式：`make dev`（首次需先安装前端依赖）。
+
+### 音乐目录和访问地址
+
+根目录 `navidrome.toml`：
+
+```toml
+MusicFolder = "/Users/even/mine/music/casette"
+```
+
+本机 Web：[http://127.0.0.1:4533/app/](http://127.0.0.1:4533/app/)。手机端使用 Mac 的局域网 IP 和 4533 端口，首次访问 Web 创建管理员。
+
+### 常见问题
+
+- 页面 404、找不到 index.html：停止服务，执行 `(cd ui && npm ci && npm run build)`，确认 `ui/build/index.html` 存在后重新启动 Go 后端。若仍异常，使用无痕窗口排除旧缓存。
+- 端口检查：`lsof -nP -iTCP:4533 -sTCP:LISTEN`。
+- 查看账号：`sqlite3 -header -column navidrome.db "SELECT id, user_name, is_admin FROM user;"`（默认数据目录）。没有记录时通过 Web 创建管理员。
+- 音乐扫描：确认目录存在、配置已加载，检查日志中的 Scan completed。若首次启动 watcher 仍显示旧目录，扫描结束后重启服务。
+- 停止服务：终端按 Ctrl+C。不要为修复前端而删除数据库。
